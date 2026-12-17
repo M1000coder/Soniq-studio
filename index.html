@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soniq Studio — free AI music editor</title>
+<meta name="description" content="Free browser music editor: record, cut, mix, generate instrumentals, talk to the assistant, export WAV. No account.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="assets/icon.svg">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="assets/icon.svg" alt="" width="34" height="34">
+    <div><h1>Soniq Studio</h1><p>Talk. Cut. Change the beat. Export.</p></div></div>
+  <div class="head-actions">
+    <button id="demoBtn">▶ Demo song</button>
+    <button id="undoBtn" title="Undo">↩ Undo</button>
+    <button id="redoBtn" title="Redo">↪ Redo</button>
+    <button id="exportWavBtn" class="primary">⬇ Export WAV</button>
+    <button id="exportProjBtn">Project JSON</button>
+    <label class="filebtn">Import project<input id="importProj" type="file" accept=".json" hidden></label>
+  </div>
+</header>
+
+<section class="transport card">
+  <button id="playBtn" class="big primary">▶ Play</button>
+  <button id="stopBtn" class="big">■ Stop</button>
+  <button id="recordBtn" class="big rec">● Record voice</button>
+  <label class="filebtn big">＋ Import audio<input id="importAudio" type="file" accept="audio/*" multiple hidden></label>
+  <div class="time"><span id="timeNow">0:00.0</span> / <span id="timeTotal">0:00.0</span></div>
+  <label>BPM <input id="bpm" type="number" min="40" max="220" value="140"></label>
+  <label>Zoom <input id="zoom" type="range" min="20" max="220" value="70"></label>
+  <label><input id="metro" type="checkbox"> Metronome</label>
+  <label><input id="loop" type="checkbox"> Loop</label>
+  <span id="status" role="status"></span>
+</section>
+
+<main>
+  <section class="card timeline-card">
+    <div class="row between"><h2>Timeline</h2>
+      <div class="row">
+        <button data-edit="split">✂ Split at playhead</button>
+        <button data-edit="duplicate">Duplicate</button>
+        <button data-edit="delete">Delete</button>
+        <button data-edit="fade">Fade 1s</button>
+        <button data-edit="silence">Remove silences</button>
+        <button data-edit="normalize">Normalize</button>
+        <button data-edit="quantize">Quantize to grid</button>
+        <button id="markerBtn">⚑ Marker</button>
+      </div></div>
+    <div id="ruler"></div>
+    <div id="tracks"></div>
+    <div id="markers" class="markers"></div>
+    <p class="hint">Click a clip to select it. <b>Shift+click</b> for multi-select, drag moves them together.
+    Drag the right edge to trim. Click the ruler for the playhead, click a marker to jump.</p>
+  </section>
+
+  <aside>
+    <section class="card">
+      <h2>🎹 Instrumental library</h2>
+      <div id="styles" class="styles"></div>
+      <div class="grid2">
+        <label>Key root (MIDI)<input id="root" type="number" min="36" max="60" value="43"></label>
+        <label>Intensity<input id="intensity" type="range" min="0" max="100" value="80"></label>
+        <label>Bars<input id="bars" type="number" min="1" max="16" value="4"></label>
+        <label>Seed<input id="seed" type="number" value="1"></label>
+      </div>
+      <div class="row">
+        <button id="newBeatBtn" class="primary">🎲 New variation</button>
+        <button id="beatToTrackBtn">Put beat on timeline</button>
+      </div>
+      <p class="hint" id="beatInfo"></p>
+      <div class="sliders">
+        <label>Beat volume <input id="beatVol" type="range" min="0" max="150" value="90"></label>
+        <label>Bass <input id="bassVol" type="range" min="0" max="200" value="100"></label>
+        <label>Voice volume <input id="voiceVol" type="range" min="0" max="200" value="100"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🎚 Voice &amp; mix</h2>
+      <div id="presets" class="row wrap"></div>
+      <div class="sliders" id="fxSliders">
+        <label>EQ low <input data-fx="low" type="range" min="-15" max="15" value="0"></label>
+        <label>EQ mid <input data-fx="mid" type="range" min="-15" max="15" value="0"></label>
+        <label>EQ high <input data-fx="high" type="range" min="-15" max="15" value="0"></label>
+        <label>Compression <input data-fx="comp" type="range" min="-50" max="0" value="-18"></label>
+        <label>Reverb <input data-fx="reverb" type="range" min="0" max="100" value="10"></label>
+        <label>Delay <input data-fx="delay" type="range" min="0" max="100" value="0"></label>
+        <label>Distortion <input data-fx="distortion" type="range" min="0" max="100" value="0"></label>
+        <label>Chorus <input data-fx="chorus" type="range" min="0" max="100" value="0"></label>
+        <label>Pitch (semitones) <input data-fx="pitch" type="range" min="-12" max="12" value="0"></label>
+        <label>Speed <input data-fx="rate" type="range" min="50" max="200" value="100"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🔎 Analysis, auto-mix &amp; master</h2>
+      <div class="row wrap">
+        <button id="analyzeBtn" class="primary">Analyze clip</button>
+        <button id="automixBtn">✨ Auto-mix</button>
+        <button id="masterBtn">Master −14 dB</button>
+        <button id="stemsBtn">⬇ Export stems</button>
+        <label><input id="ducking" type="checkbox"> Duck beat under voice</label>
+      </div>
+      <pre id="analysisOut" class="analysis">Import or record audio, select the clip, then Analyze:
+BPM, key, loudness, silences and sections appear here.</pre>
+    </section>
+
+    <section class="card">
+      <h2>🎭 Voice changer (character, no cloning)</h2>
+      <div id="changers" class="row wrap"></div>
+      <div class="sliders">
+        <label>Formant-ish <input data-fx="formant" type="range" min="-8" max="8" value="0"></label>
+        <label>Ring-mod <input data-fx="ringmod" type="range" min="0" max="100" value="0"></label>
+        <label>Noise gate <input data-fx="gate" type="range" min="0" max="100" value="20"></label>
+        <label>De-esser <input data-fx="deesser" type="range" min="0" max="100" value="30"></label>
+        <label>Harmony level <input data-fx="harmony" type="range" min="0" max="100" value="0"></label>
+        <label>Doubling <input data-fx="double" type="range" min="0" max="100" value="0"></label>
+        <label>Pan <input data-fx="pan" type="range" min="-100" max="100" value="0"></label>
+        <label>Param EQ freq <input data-fx="peqFreq" type="range" min="100" max="12000" value="3000"></label>
+        <label>Param EQ gain <input data-fx="peqGain" type="range" min="-15" max="15" value="0"></label>
+        <label>Param EQ Q <input data-fx="peqQ" type="range" min="1" max="100" value="10"></label>
+      </div>
+      <h3>Automation</h3>
+      <div class="row wrap">
+        <select id="autoParam"><option value="volume">Volume</option><option value="pan">Pan</option><option value="reverb">Reverb</option></select>
+        <button id="autoAddBtn">＋ Point at playhead</button>
+        <button id="autoClearBtn">Clear</button>
+        <span id="autoInfo" class="hint"></span>
+      </div>
+      <p class="hint">Move the playhead, set the slider, add a point. Playback and export follow the curve.</p>
+    </section>
+
+    <section class="card">
+      <h2>🥁 Step sequencer &amp; piano roll</h2>
+      <div id="seqGrid" class="seq"></div>
+      <p class="hint">Click steps to edit the beat pattern (16 steps, repeated every bar).</p>
+      <div id="pianoGrid" class="seq piano"></div>
+      <p class="hint">Piano roll: click to place melody notes. Empty = generated melody.</p>
+      <div class="row"><button id="seqClearBtn">Reset pattern</button><button id="pianoClearBtn">Clear piano roll</button></div>
+    </section>
+
+    <section class="card assistant">
+      <h2>💬 Assistant — say what to change</h2>
+      <div id="chat" aria-live="polite"></div>
+      <div class="row">
+        <input id="chatInput" type="text" placeholder="Ex : mets en mode techno puis coupe à 0:12 puis voix monstre puis auto-mix…">
+        <button id="chatSend" class="primary">Apply</button>
+      </div>
+      <div class="row wrap small">
+        <button data-say="mets en mode techno">Mode techno</button>
+        <button data-say="change l'instru">Change l’instru</button>
+        <button data-say="enlève les silences">Enlève les silences</button>
+        <button data-say="plus de basse et voix plus forte">Plus de basse + voix</button>
+        <button data-say="crée un rap sur mes rêves">Crée un rap</button>
+        <button data-say="boucle le refrain">Boucle le refrain</button>
+        <button data-say="analyse puis auto-mix puis voix monstre">Analyse + auto-mix + monstre</button>
+        <button data-say="cale les clips sur la grille">Quantize</button>
+        <button data-say="exporte les stems">Stems</button>
+      </div>
+      <details>
+        <summary>Optional free AI (your key, memory only)</summary>
+        <label>Provider
+          <select id="aiProvider">
+            <option value="local">Local engine (default, free, offline)</option>
+            <option value="openrouter">OpenRouter free model</option>
+            <option value="ollama">Ollama on this computer</option>
+            <option value="freellmapi">FreeLLMAPI on this computer</option>
+          </select></label>
+        <label>Model <input id="aiModel" type="text" value="openrouter/free"></label>
+        <label>API key (never saved) <input id="aiKey" type="password" autocomplete="off"></label>
+        <p class="hint">Only your typed request is sent, only when you press Apply with a provider selected.
+        OpenRouter: only <code>:free</code> models are accepted. Ollama/FreeLLMAPI stay on localhost.</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>✍️ Lyrics &amp; flow</h2>
+      <div class="row"><input id="theme" type="text" placeholder="Theme / thème">
+        <select id="lang"><option value="fr">Français</option><option value="en">English</option></select>
+        <button id="lyricsBtn" class="primary">Write lyrics</button></div>
+      <textarea id="lyrics" rows="12" placeholder="Your lyrics…"></textarea>
+      <div class="row"><span id="flowInfo" class="hint"></span>
+        <button id="rhymeBtn">Rhymes for last word</button></div>
+    </section>
+  </aside>
+</main>
+<footer>Free &amp; MIT. Beats are generated locally and original. Only edit audio you have the right to use.
+<a href="docs/RESEARCH.md">Tools &amp; licences</a> · <a href="START_HERE.md">Start here</a></footer>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "app": "soniq-studio",
+  "version": 1,
+  "bpm": 140, "style": "trap", "seed": 7, "root": 43, "intensity": 0.8, "bars": 4,
+  "beatVol": 0.9, "bassVol": 1, "voiceVol": 1,
+  "fx": {"low":-3,"mid":2,"high":4,"comp":-24,"reverb":0.14,"delay":0.12,"distortion":0.05,"chorus":0,"pitch":0,"rate":1},
+  "tracks": [
+    {"id":"voice","name":"🎤 Voice","kind":"voice","vol":1,"mute":false},
+    {"id":"beat","name":"🥁 Beat clips","kind":"beat","vol":1,"mute":false},
+    {"id":"fx","name":"✨ Effects","kind":"fx","vol":1,"mute":false}
+  ],
+  "clips": [
+    {"id":"demo1","trackId":"beat","start":0,"duration":13.714,"offset":0,"name":"Trap beat x2","gain":1,"fadeIn":0,"fadeOut":1,"rate":1,"pitch":0,
+     "beat":{"style":"trap","seed":7,"bpm":140,"root":43,"intensity":0.8,"bars":4}}
+  ],
+  "lyrics": "[Refrain]\nMes rêves, je le crie jusqu'à l'horizon,",
+  "theme": "mes rêves", "lang": "fr", "audio": {}
+}

@@ -1,0 +1,10 @@
+{
+  "name": "soniq-studio",
+  "version": "0.2.0",
+  "description": "Free browser music editor v2: analysis, auto-mix, voice changer, sequencer, multi-step assistant, stems export.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/test_core.js",
+    "start": "python3 -m http.server 8000"
+  }
+}
